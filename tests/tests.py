@@ -21,29 +21,105 @@ def test_button_increments_counter():
     assert at.session_state.count == 2
 
 def test_button_decrements_counter():
-    # TODO test that the decrement button works
-    pass
+    """Test that the counter decrements when the button is clicked."""
+    at = AppTest.from_file("app.py").run()
+    
+    at.session_state.count = 5
+    at.button(key="decrement").click().run()
+    
+    assert at.session_state.count == 4
 
 def test_button_increments_counter_ten_x():
-    # TODO test that the increment button works in ten_x mode
-    pass
+    """Updated: Test that the increment works in 10x mode using the radio button."""
+    at = AppTest.from_file("app.py").run()
+    
+    # Set radio to 10
+    at.radio(key="multiplier").set_value(10).run()
+    at.session_state.count = 0
+    at.button(key="increment").click().run()
+    
+    assert at.session_state.count == 10
 
 def test_button_decrements_counter_ten_x():
-    # TODO test that the decrement button works in ten_x mode
-    pass
+    """Updated: Test that the decrement works in 10x mode using the radio button."""
+    at = AppTest.from_file("app.py").run()
+    
+    at.radio(key="multiplier").set_value(10).run()
+    at.session_state.count = 25
+    at.button(key="decrement").click().run()
+    
+    assert at.session_state.count == 15
+
+def test_decrement_boundary_condition():
+    """Updated: Test that the count is not allowed to fall below 0 across modes."""
+    at = AppTest.from_file("app.py").run()
+    
+    # Test boundary at 1x
+    at.session_state.count = 0
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 0
+    
+    # Test boundary at 10x
+    at.radio(key="multiplier").set_value(10).run()
+    at.session_state.count = 5
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 0
+
+def test_button_increments_100x():
+    """Test that the counter increments by 100 when in 100x mode."""
+    at = AppTest.from_file("app.py").run()
+    
+    # Select the 100 option in the radio button (index 2)
+    at.radio(key="multiplier").set_value(100).run()
+    at.session_state.count = 0
+    
+    at.button(key="increment").click().run()
+    
+    assert at.session_state.count == 100
+
+def test_button_decrements_100x():
+    """Test that the counter decrements by 100 when in 100x mode."""
+    at = AppTest.from_file("app.py").run()
+    
+    at.radio(key="multiplier").set_value(100).run()
+    at.session_state.count = 250
+    
+    at.button(key="decrement").click().run()
+    
+    assert at.session_state.count == 150
+
+def test_decrement_boundary_100x():
+    """Test that the count doesn't go below 0 even with a large decrement."""
+    at = AppTest.from_file("app.py").run()
+    
+    at.radio(key="multiplier").set_value(100).run()
+    at.session_state.count = 50
+    
+    at.button(key="decrement").click().run()
+    
+    assert at.session_state.count == 0
+
+def test_switching_modes_updates_button_labels():
+    """Test that the button labels change dynamically based on the mode."""
+    at = AppTest.from_file("app.py").run()
+    
+    # Check 1x labels
+    assert at.button(key="increment").label == "plus 1"
+    
+    # Switch to 100x and check labels
+    at.radio(key="multiplier").set_value(100).run()
+    assert at.button(key="increment").label == "plus 100"
+    assert at.button(key="decrement").label == "minus 100"
 
 def test_output_text_correct():
-    """Test that the text shows the correct value."""
+    """Updated: Test that the text shows the correct value with radio switching."""
     at = AppTest.from_file("app.py").run()
-
-    # Initialize session state
     at.session_state.count = 0
-    at.session_state.ten_x = False
 
-    # Increment once at 1x, once at 10x.
-    at.button(key="increment").click().run()
-    at.checkbox(key="ten_x").check().run()
+    # 1. Click at 1x
+    at.button(key="increment").click().run() 
+    # 2. Switch to 10x and click
+    at.radio(key="multiplier").set_value(10).run()
     at.button(key="increment").click().run()
 
-    # Check text value
     assert at.markdown[0].value == "Total count is 11"
